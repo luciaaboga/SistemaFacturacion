@@ -1,0 +1,278 @@
+﻿@model SistemaFacturacion.Models.CrearFacturaViewModel
+
+@{
+    ViewData["Title"] = "Crear Factura";
+}
+
+<style>
+    .card-custom {
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    .card-header-custom {
+        background-color: #273CF5;
+        color: white;
+        border-radius: 10px 10px 0 0;
+        padding: 15px;
+        font-size: 1.25rem;
+    }
+
+    .btn-action-custom {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .table-factura th {
+        background-color: #007bff;
+        color: white;
+    }
+
+    .total-summary {
+        background-color: #e3f2fd;
+        padding: 20px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+</style>
+
+<div class="text-center">
+    <h1 class="display-4" style="color: #007bff;"><i class="fas fa-file-invoice-dollar"></i> Crear Nueva Factura</h1>
+    <hr />
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card card-custom">
+            <div class="card-header-custom">
+                <i class="fas fa-cart-plus"></i> Agregar Productos
+            </div>
+            <div class="card-body">
+                <div class="form-group mb-3">
+                    <label for="producto-dropdown">Producto:</label>
+                    <select id="producto-dropdown" class="form-control">
+                        <option value="">Seleccione un producto</option>
+                        @foreach (var p in Model.TodosLosProductos)
+                        {
+                            <option value="@p.IdProducto"
+                                    data-codigo="@p.Codigo"
+                                    data-stock="@p.Stock"
+                                    data-precio="@p.Precio">@p.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label>Código:</label>
+                    <input type="text" id="producto-codigo" class="form-control" readonly />
+                </div>
+                <div class="form-group mb-3">
+                    <label>Stock:</label>
+                    <input type="text" id="producto-stock" class="form-control" readonly />
+                </div>
+                <div class="form-group mb-4">
+                    <label for="cantidad-producto">Cantidad:</label>
+                    <input type="number" id="cantidad-producto" class="form-control" value="1" min="1" />
+                </div>
+                <button id="btn-agregar-producto" class="btn btn-primary btn-action-custom"><i class="fas fa-plus"></i> Agregar a la Factura</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card card-custom">
+            <div class="card-header-custom">
+                <i class="fas fa-receipt"></i> Productos en la Factura
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm table-factura" id="tabla-productos-factura">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-barcode"></i> Código</th>
+                                <th><i class="fas fa-box"></i> Nombre</th>
+                                <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                                <th><i class="fas fa-dollar-sign"></i> Precio Unitario</th>
+                                <th><i class="fas fa-calculator"></i> Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom">
+            <div class="card-header-custom">
+                <i class="fas fa-cash-register"></i> Resumen y Pago
+            </div>
+            <div class="card-body">
+                <div class="total-summary mb-3 p-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Monto Total a Pagar:</span>
+                        <span id="monto-total-display">0.00</span>
+                    </div>
+                    <input type="hidden" id="monto-total" value="0" />
+                </div>
+                <div class="form-group row mb-3">
+                    <label for="monto-pago" class="col-sm-6 col-form-label">Monto con que pagó el cliente:</label>
+                    <div class="col-sm-6">
+                        <input type="number" id="monto-pago" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-sm-6 col-form-label">Cambio:</label>
+                    <div class="col-sm-6">
+                        <input type="text" id="monto-cambio" class="form-control" readonly />
+                    </div>
+                </div>
+                <button id="btn-finalizar-factura" class="btn btn-success btn-action-custom mt-2"><i class="fas fa-check"></i> Finalizar Factura</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        let productosEnFactura = [];
+
+        function renderizarFactura() {
+            let tabla = $('#tabla-productos-factura tbody');
+            tabla.empty();
+            let montoTotal = 0;
+
+            productosEnFactura.forEach((item, index) => {
+                let subtotal = item.PrecioVenta * item.Cantidad;
+                montoTotal += subtotal;
+                tabla.append(`
+                    <tr>
+                        <td>${item.Codigo}</td>
+                        <td>${item.Nombre}</td>
+                        <td>${item.Cantidad}</td>
+                        <td>${item.PrecioVenta.toFixed(2)}</td>
+                        <td>${subtotal.toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarProducto(${index})"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `);
+            });
+            $('#monto-total').val(montoTotal.toFixed(2));
+            $('#monto-total-display').text(montoTotal.toFixed(2));
+        }
+
+        function agregarProducto() {
+            let select = $('#producto-dropdown');
+            let id = select.val();
+            if (!id) return;
+
+            let nombre = select.find('option:selected').text();
+            let codigo = select.find('option:selected').data('codigo');
+            let precio = parseFloat(select.find('option:selected').data('precio'));
+            let stock = parseInt(select.find('option:selected').data('stock'));
+            let cantidad = parseInt($('#cantidad-producto').val());
+
+            if (cantidad <= 0 || cantidad > stock) {
+                alert('Cantidad inválida o superior al stock disponible.');
+                return;
+            }
+
+            let productoExistente = productosEnFactura.find(p => p.IdProducto == id);
+            if (productoExistente) {
+                productoExistente.Cantidad += cantidad;
+            } else {
+                productosEnFactura.push({
+                    IdProducto: parseInt(id),
+                    Codigo: codigo,
+                    Nombre: nombre,
+                    PrecioVenta: precio,
+                    Cantidad: cantidad
+                });
+            }
+
+            let nuevoStock = stock - cantidad;
+            select.find('option:selected').data('stock', nuevoStock);
+            $('#producto-stock').val(nuevoStock);
+
+            renderizarFactura();
+        }
+
+        function eliminarProducto(index) {
+            let producto = productosEnFactura[index];
+            let selectOption = $('#producto-dropdown option[value="' + producto.IdProducto + '"]');
+            let stockActual = selectOption.data('stock');
+
+            let nuevoStock = stockActual + producto.Cantidad;
+            selectOption.data('stock', nuevoStock);
+            $('#producto-stock').val(nuevoStock);
+
+            productosEnFactura.splice(index, 1);
+            renderizarFactura();
+        }
+
+        $('#producto-dropdown').on('change', function() {
+            let selectedOption = $(this).find('option:selected');
+            $('#producto-codigo').val(selectedOption.data('codigo'));
+            $('#producto-stock').val(selectedOption.data('stock'));
+        });
+
+        $('#btn-agregar-producto').on('click', agregarProducto);
+
+        $('#monto-pago').on('input', function() {
+            let montoPago = parseFloat($(this).val());
+            let montoTotal = parseFloat($('#monto-total').val());
+            if (!isNaN(montoPago) && !isNaN(montoTotal)) {
+                let cambio = montoPago - montoTotal;
+                $('#monto-cambio').val(cambio.toFixed(2));
+            } else {
+                $('#monto-cambio').val('');
+            }
+        });
+
+        $('#btn-finalizar-factura').on('click', function() {
+            let montoTotal = parseFloat($('#monto-total').val());
+            let montoPago = parseFloat($('#monto-pago').val());
+            let montoCambio = parseFloat($('#monto-cambio').val());
+
+            if (productosEnFactura.length === 0) {
+                alert('La factura no tiene productos.');
+                return;
+            }
+
+            if (isNaN(montoPago) || montoPago < montoTotal) {
+                alert('El monto de pago es insuficiente.');
+                return;
+            }
+
+            let facturaData = {
+                Factura: {
+                    MontoPago: montoPago,
+                    MontoCambio: montoCambio,
+                    MontoTotal: montoTotal,
+                },
+                ProductosEnFactura: productosEnFactura
+            };
+
+            $.ajax({
+                url: '@Url.Action("FinalizarFactura", "Facturas")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(facturaData),
+                success: function(response) {
+                    if (response.success) {
+                        alert('Factura finalizada con éxito! ID de factura: ' + response.idFactura);
+                        window.location.reload();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    let errorMessage = xhr.responseJSON ? xhr.responseJSON : 'Ocurrió un error al finalizar la factura.';
+                    alert(errorMessage);
+                }
+            });
+        });
+    </script>
+}

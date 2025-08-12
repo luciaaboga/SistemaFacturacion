@@ -1,0 +1,80 @@
+﻿@model IEnumerable<SistemaFacturacion.Models.DB.Producto>
+
+@{
+    ViewData["Title"] = "Gestión de Stock";
+}
+
+<style>
+    .table-container {
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+    .table-custom th {
+        background-color: #007bff;
+        color: white;
+    }
+    .table-custom tr:nth-child(even) {
+        background-color: #e3f2fd;
+    }
+    .btn-action-custom {
+        margin-right: 5px;
+    }
+    .stock-bajo {
+        color: #dc3545;
+        font-weight: bold;
+    }
+</style>
+
+<div class="text-center">
+    <h1 class="display-4" style="color: #007bff;">Gestión de Stock</h1>
+    <hr />
+</div>
+
+<div class="table-container">
+    <p class="text-right">
+        <a asp-action="Create" class="btn btn-success"><i class="fas fa-plus-circle mr-2"></i> Nuevo Producto</a>
+    </p>
+    <div class="table-responsive">
+        <table class="table table-striped table-custom">
+            <thead>
+                <tr>
+                    <th>
+                        <i class="fas fa-barcode mr-2"></i> @Html.DisplayNameFor(model => model.Codigo)
+                    </th>
+                    <th>
+                        <i class="fas fa-box-open mr-2"></i> @Html.DisplayNameFor(model => model.Nombre)
+                    </th>
+                    <th>
+                        <i class="fas fa-align-left mr-2"></i> @Html.DisplayNameFor(model => model.Descripcion)
+                    </th>
+                    <th>
+                        <i class="fas fa-warehouse mr-2"></i> @Html.DisplayNameFor(model => model.Stock)
+                    </th>
+                    <th>
+                        <i class="fas fa-dollar-sign mr-2"></i> @Html.DisplayNameFor(model => model.Precio)
+                    </th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.Codigo)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Descripcion)</td>
+                        <td class="@(item.Stock < 10 ? "stock-bajo" : "")">@Html.DisplayFor(modelItem => item.Stock)</td>
+                        <td>@item.Precio?.ToString("C")</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.IdProducto" class="btn btn-warning btn-sm btn-action-custom"><i class="fas fa-edit"></i></a>
+                            <a asp-action="Details" asp-route-id="@item.IdProducto" class="btn btn-info btn-sm btn-action-custom"><i class="fas fa-info-circle"></i></a>
+                            <a asp-action="Delete" asp-route-id="@item.IdProducto" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

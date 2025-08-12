@@ -1,0 +1,75 @@
+﻿@model SistemaFacturacion.Models.DB.Producto
+
+@{
+    ViewData["Title"] = "Eliminar Producto";
+}
+
+<style>
+    .delete-container {
+        padding: 30px;
+        background-color: #fff3cd; /* Amarillo de advertencia */
+        border-left: 5px solid #ffc107;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .delete-container h3 {
+        color: #856404;
+    }
+    .details-label {
+        font-weight: bold;
+        color: #000;
+    }
+</style>
+
+<div class="text-center">
+    <h1 class="display-4" style="color: #dc3545;">Eliminar Producto</h1>
+    <hr />
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="delete-container">
+            <h3 class="mb-4">¿Estás seguro de que quieres eliminar este producto?</h3>
+            <div>
+                <dl class="row">
+                    <dt class="col-sm-4 details-label">
+                        @Html.DisplayNameFor(model => model.Codigo)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Codigo)
+                    </dd>
+                    <dt class="col-sm-4 details-label">
+                        @Html.DisplayNameFor(model => model.Nombre)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Nombre)
+                    </dd>
+                    <dt class="col-sm-4 details-label">
+                        @Html.DisplayNameFor(model => model.Descripcion)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Descripcion)
+                    </dd>
+                    <dt class="col-sm-4 details-label">
+                        @Html.DisplayNameFor(model => model.Stock)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Stock)
+                    </dd>
+                    <dt class="col-sm-4 details-label">
+                        @Html.DisplayNameFor(model => model.Precio)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Precio)
+                    </dd>
+                </dl>
+                
+                <form asp-action="Delete" class="mt-4 text-center">
+                    <input type="hidden" asp-for="IdProducto" />
+                    <input type="submit" value="Eliminar" class="btn btn-danger btn-lg" />
+                    <a asp-action="Index" class="btn btn-secondary btn-lg ml-2">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

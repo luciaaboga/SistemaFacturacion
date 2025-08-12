@@ -1,0 +1,70 @@
+﻿@model SistemaFacturacion.Models.DB.Producto
+
+@{
+    ViewData["Title"] = "Detalles del Producto";
+}
+
+<style>
+    .details-container {
+        padding: 30px;
+        background-color: #e3f2fd;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .details-row {
+        margin-bottom: 10px;
+    }
+    .details-label {
+        font-weight: bold;
+        color: #1976d2;
+    }
+</style>
+
+<div class="text-center">
+    <h1 class="display-4" style="color: #007bff;">Detalles del Producto</h1>
+    <hr />
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="details-container">
+            <dl class="row">
+                <dt class="col-sm-4 details-label">
+                    @Html.DisplayNameFor(model => model.Codigo)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.Codigo)
+                </dd>
+                <dt class="col-sm-4 details-label">
+                    @Html.DisplayNameFor(model => model.Nombre)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.Nombre)
+                </dd>
+                <dt class="col-sm-4 details-label">
+                    @Html.DisplayNameFor(model => model.Descripcion)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.Descripcion)
+                </dd>
+                <dt class="col-sm-4 details-label">
+                    @Html.DisplayNameFor(model => model.Stock)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.Stock)
+                </dd>
+                <dt class="col-sm-4 details-label">
+                    @Html.DisplayNameFor(model => model.Precio)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.Precio)
+                </dd>
+            </dl>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a asp-action="Edit" asp-route-id="@Model?.IdProducto" class="btn btn-warning btn-lg"><i class="fas fa-edit mr-2"></i> Editar</a>
+    <a asp-action="Index" class="btn btn-secondary btn-lg ml-2"><i class="fas fa-arrow-left mr-2"></i> Volver a la Lista</a>
+</div>
